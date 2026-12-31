@@ -2,28 +2,48 @@ import express from "express";
 import cors from "cors";
 import { connectDB } from "./config/db.js";
 import { verifyToken } from "./middleware/verifyToken.js";
+import categories from "./module/category/route.js";
 
 const app = express();
 
+// Middleware
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
-// sslcommerz sends form data back
+
+// SSLCommerz sends form data back
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/", (req, res) => res.send("AppayonKori server is running"));
+// Root route
+app.get("/", (req, res) => {
+  res.send("AppayonKori server is running");
+});
 
+// Connect to MongoDB before handling API requests
 app.use(async (req, res, next) => {
   await connectDB();
   next();
 });
 
-// module routes will go here
-app.get("/api/me", verifyToken, (req, res) => res.json(req.user));
+// Module routes
+app.use("/api/categories", categories);
 
-app.use((req, res) => res.status(404).json({ message: "Route not found" }));
+// Authentication route
+app.get("/api/me", verifyToken, (req, res) => {
+  res.json(req.user);
+});
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found" });
+});
+
+// Global error handler
 app.use((error, req, res, next) => {
   console.error(error);
-  res.status(500).json({ message: "Something went wrong" });
+
+  res.status(error.status || 500).json({
+    message: error.status ? error.message : "Something went wrong"
+  });
 });
 
 export default app;
