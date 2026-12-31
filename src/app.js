@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { connectDB } from "./config/db.js";
+import { verifyToken } from "./middleware/verifyToken.js";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use(async (req, res, next) => {
 });
 
 // module routes will go here
+app.get("/api/me", verifyToken, (req, res) => res.json(req.user));
 
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 app.use((error, req, res, next) => {
