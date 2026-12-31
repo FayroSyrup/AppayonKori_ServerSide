@@ -1,12 +1,14 @@
 {
-  "name": "appayonkori_serverside",
+  "name": "server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Catering service management server.",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
+    "start": "node server.js",
     "dev": "node --watch server.js",
-    "start": "node server.js"
+    "seed": "node seed.js",
+    "check": "node --check server.js && node --check src/app.js && node --check src/config/db.js && node --check src/middleware/verifyToken.js && node --check src/middleware/verifyRole.js && node --check src/module/category/route.js && node --check src/module/package/route.js && node --check src/module/booking/route.js && node --check src/module/payment/route.js && node --check src/module/user/route.js && node --check src/module/chat/route.js && node --check src/module/analytics/route.js && node --check src/utils.js && node --check seed.js"
   },
   "keywords": [],
   "author": "",
@@ -20,5 +22,8 @@
     "jose": "^6.3.1",
     "mongodb": "^8.0.0",
     "sslcommerz-lts": "^1.2.0"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

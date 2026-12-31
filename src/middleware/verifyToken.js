@@ -10,7 +10,10 @@ export async function verifyToken(req, res, next) {
     return res.status(401).json({ message: "Please log in first" });
   }
 
-  const clientUrl = process.env.CLIENT_URL.replace(/\/+$/, "");
+  const clientUrl = process.env.CLIENT_URL?.replace(/\/+$/, "");
+  if (!clientUrl) {
+    return res.status(500).json({ message: "Authentication server URL is not configured" });
+  }
   jwks ??= createRemoteJWKSet(new URL(`${clientUrl}/api/auth/jwks`));
 
   let payload;
@@ -23,7 +26,12 @@ export async function verifyToken(req, res, next) {
     return res.status(401).json({ message: "Invalid or expired token" });
   }
 
-  // read role from database, so a role change or block works at once
+  // The MongoDB adapter stores user IDs as ObjectIds by default.
+  if (typeof payload.sub !== "string" || !ObjectId.isValid(payload.sub)) {
+    return res.status(403).json({ message: "Invalid account identifier" });
+  }
+
+  // Read role from the database so role changes and account blocks apply immediately.
   const user = await getDB()
     .collection("user")
     .findOne({ _id: new ObjectId(payload.sub) });
