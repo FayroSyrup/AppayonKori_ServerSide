@@ -6,6 +6,8 @@ import categories from "./module/category/route.js";
 import packages from "./module/package/route.js";
 import bookings from "./module/booking/route.js";
 import payments from "./module/payment/route.js";
+import users from "./module/user/route.js";
+import analytics from "./module/analytics/route.js";
 
 
 const app = express();
@@ -49,6 +51,8 @@ app.use("/api/categories", categories);
 app.use("/api/packages", packages);
 app.use("/api/bookings", bookings);
 app.use("/api/payments", payments);
+app.use("/api/users", users);
+app.use("/api/analytics", analytics);
 
 // Authentication route
 app.get("/api/me", verifyToken, (req, res) => {
