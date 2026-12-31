@@ -5,6 +5,8 @@ import { verifyToken } from "./middleware/verifyToken.js";
 import categories from "./module/category/route.js";
 import packages from "./module/package/route.js";
 import bookings from "./module/booking/route.js";
+import payments from "./module/payment/route.js";
+
 
 const app = express();
 
@@ -46,6 +48,7 @@ app.get("/api/reviews", async (req, res) =>
 app.use("/api/categories", categories);
 app.use("/api/packages", packages);
 app.use("/api/bookings", bookings);
+app.use("/api/payments", payments);
 
 // Authentication route
 app.get("/api/me", verifyToken, (req, res) => {
