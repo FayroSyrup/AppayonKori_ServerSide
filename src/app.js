@@ -3,6 +3,8 @@ import cors from "cors";
 import { connectDB } from "./config/db.js";
 import { verifyToken } from "./middleware/verifyToken.js";
 import categories from "./module/category/route.js";
+import packages from "./module/package/route.js";
+
 
 const app = express();
 
@@ -26,6 +28,7 @@ app.use(async (req, res, next) => {
 
 // Module routes
 app.use("/api/categories", categories);
+app.use("/api/packages", packages);
 
 // Authentication route
 app.get("/api/me", verifyToken, (req, res) => {
