@@ -1,10 +1,10 @@
 import express from "express";
 import cors from "cors";
-import { connectDB } from "./config/db.js";
+import { connectDB, getDB } from "./config/db.js";
 import { verifyToken } from "./middleware/verifyToken.js";
 import categories from "./module/category/route.js";
 import packages from "./module/package/route.js";
-
+import bookings from "./module/booking/route.js";
 
 const app = express();
 
@@ -22,13 +22,30 @@ app.get("/", (req, res) => {
 
 // Connect to MongoDB before handling API requests
 app.use(async (req, res, next) => {
-  await connectDB();
-  next();
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
+
+app.get("/api/reviews", async (req, res) =>
+  res.json(
+    await getDB().collection("bookings")
+      .find(
+        { review: { $exists: true } },
+        { projection: { _id: 0, customerName: 1, review: 1 } }
+      )
+      .limit(6)
+      .toArray()
+  )
+);
 
 // Module routes
 app.use("/api/categories", categories);
 app.use("/api/packages", packages);
+app.use("/api/bookings", bookings);
 
 // Authentication route
 app.get("/api/me", verifyToken, (req, res) => {
@@ -42,7 +59,7 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((error, req, res, next) => {
-  console.error(error);
+  console.error("Server Error:", error.stack || error);
 
   res.status(error.status || 500).json({
     message: error.status ? error.message : "Something went wrong"
