@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ObjectId } from "mongodb";
-import { fail, oid, safe, text } from "./utils.js";
+import { amount, fail, oid, safe, text } from "./utils.js";
 
 test("text trims valid strings", () => {
   assert.equal(text("  AppayonKori  ", "Name"), "AppayonKori");
@@ -27,4 +27,14 @@ test("safe escapes regular-expression metacharacters", () => {
 
 test("fail preserves the requested HTTP status", () => {
   assert.throws(() => fail(403, "Forbidden"), (error) => error.status === 403 && error.message === "Forbidden");
+});
+
+test("amount normalizes valid values to two decimal places", () => {
+  assert.equal(amount("500.129"), 500.13);
+});
+
+test("amount rejects zero, negative, infinite and non-numeric values", () => {
+  for (const value of [0, -1, "Infinity", "not-money"]) {
+    assert.throws(() => amount(value), (error) => error.status === 400);
+  }
 });

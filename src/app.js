@@ -11,15 +11,33 @@ import chat from "./module/chat/route.js";
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:3000" }));
+function originOf(value) {
+  try { return new URL(value).origin; }
+  catch { return null; }
+}
+
+const allowedOrigins = new Set([
+  process.env.CLIENT_URL,
+  ...(process.env.CORS_ALLOWED_ORIGINS || "").split(","),
+].map((value) => originOf(String(value || "").trim())).filter(Boolean));
+
+const corsOptions = {
+  origin(origin, callback) {
+    // Permit server-to-server requests and health checks without an Origin header.
+    if (!origin || allowedOrigins.has(originOf(origin))) return callback(null, true);
+    return callback(null, false);
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  maxAge: 86400,
+};
+
+app.use(cors(corsOptions));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/", (req, res) => {
-  res.send("AppayonKori server is running");
-});
+app.get("/", (req, res) => res.send("AppayonKori server is running"));
 
-// Establish the MongoDB connection before any database-backed API route.
 app.use(async (req, res, next) => {
   try {
     await connectDB();
@@ -36,10 +54,8 @@ app.get("/api/health", async (req, res) => {
 
 app.get("/api/reviews", async (req, res) => {
   const reviews = await getDB().collection("bookings")
-    .find(
-      { review: { $exists: true } },
-      { projection: { _id: 0, customerName: 1, review: 1 } },
-    )
+    .find({ review: { $exists: true } }, { projection: { _id: 0, customerName: 1, review: 1 } })
+    .sort({ paidAt: -1 })
     .limit(6)
     .toArray();
   res.json(reviews);
@@ -53,9 +69,7 @@ app.use("/api/users", users);
 app.use("/api/analytics", analytics);
 app.use("/api/chat", chat);
 
-app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
-});
+app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 
 app.use((error, req, res, next) => {
   console.error("Server Error:", error.stack || error);
